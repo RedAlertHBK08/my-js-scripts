@@ -1,13 +1,15 @@
 // ==UserScript==
 // @name         通用自动翻页（定时定长）
 // @namespace    https://example.com/
-// @version      1.5
-// @description  快捷键唤起，选择滚动元素，定时定长自动下翻；手动模式左键下翻、右键上翻；Alt 临时退出/恢复；兼容本地pdf viewer.html,目前有些混乱
+// @version      1.6
+// @description  快捷键唤起，选择滚动元素，定时定长自动下翻；手动模式左键下翻、右键上翻；Alt 临时退出/恢复；兼容本地pdf viewer.html
 // @match        *://*/*
 // @match        *://*/*.pdf
 // @grant        none
 // @run-at       document-idle
 // @noframes
+// 更新日志
+// 1.6：未选择滚动元素时，唤起自动进入选择模式，未进入翻页且选择了翻页元素，可以按alt进入手动控制
 // ==/UserScript==
 
 (function () {
@@ -681,20 +683,47 @@
         exitManualMode();
         return;
       }
+      const willShow = !panelVisible;
       togglePanel();
+      if (willShow && !selectedElement) {
+          startSelectMode();
+      }
     }
   }
 
-  function onGlobalKeyUp(e) {
-    if (!isAltKey(e)) return;
-    const shouldToggle = altKeyDown && !altUsedInCombo && (isRunning || manualMode || isSuspended);
-    altKeyDown = false;
-    altUsedInCombo = false;
-    if (!shouldToggle) return;
+function onGlobalKeyUp(e) {
+  if (!isAltKey(e)) return;
+
+  const cleanAlt = altKeyDown && !altUsedInCombo;
+
+  const shouldToggleSuspend = cleanAlt && (isRunning || manualMode || isSuspended);
+
+  const shouldEnterManual =
+    cleanAlt &&
+    !isRunning &&
+    !manualMode &&
+    !selectMode &&
+    !isSuspended &&
+    panelVisible &&
+    selectedElement &&
+    document.contains(selectedElement);
+
+  altKeyDown = false;
+  altUsedInCombo = false;
+
+  if (shouldEnterManual) {
     e.preventDefault();
     e.stopImmediatePropagation();
-    toggleTemporaryExit();
+    enterManualMode();
+    return;
   }
+
+  if (!shouldToggleSuspend) return;
+
+  e.preventDefault();
+  e.stopImmediatePropagation();
+  toggleTemporaryExit();
+}
 
   function onWindowBlur() {
     altKeyDown = false;
