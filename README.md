@@ -1,7 +1,8 @@
 # my-js-scripts
 Tampermonkey scripts I used and fell good
-
+## bug：在officefile编辑器页面无法生效，将快捷键改成alt+shift+A也不行，后面看看改谁比较好
 我常用的篡改猴脚本
+
 
  ## page_turner
  用于设置定时自动翻页或是手动控制（鼠标左右键或键盘上下键)
